@@ -83,7 +83,7 @@ int initialization( struct sockaddr ** internet_address, socklen_t * internet_ad
 	{
 		fprintf( stderr, "getaddrinfo: %s\n", gai_strerror( getaddrinfo_return ) );
 		exit( 1 );
-	}
+	}//:::
 
 	int internet_socket = -1;
 	struct addrinfo * internet_address_result_iterator = internet_address_result;

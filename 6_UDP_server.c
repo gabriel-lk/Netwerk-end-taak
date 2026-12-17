@@ -42,24 +42,24 @@ void cleanup( int internet_socket );
 
 int main( int argc, char * argv[] )
 {
-	//////////////////
-	//Initialization//
+	  //////////////////
+	 //Initialization//
 	//////////////////
 
 	OSInit();
 
 	int internet_socket = initialization();
 
-	/////////////
+	 /////////////
 	//Execution//
-	/////////////
+   /////////////
 
 	execution( internet_socket );
 
 
-	////////////
+	 ////////////
 	//Clean up//
-	////////////
+   ////////////
 
 	cleanup( internet_socket );
 
