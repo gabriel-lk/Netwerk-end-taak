@@ -161,6 +161,7 @@ void execution( int internet_socket )
 		buffer[number_of_bytes_received] = '\0';
 		eerste_gok = atoi(buffer);
 		printf( "Received : %s\n", buffer );
+		sendto( internet_socket, "gok ontvangen", 14, 0 , (struct sockaddr *) &client_internet_address, client_internet_address_length );
 	}
 	
 	int kleinste_verschil = abs( geheimegetal - eerste_gok);
