@@ -35,11 +35,19 @@
 	#include <string.h> //for memset
 	int OSInit( void ) {}
 	int OSCleanup( void ) {}
+    
 #endif
 
 int initialization();
 void execution( int internet_socket );
 void cleanup( int internet_socket );
+
+void set_timeout( int socket, DWORD microseconds ){
+	
+	setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&microseconds, sizeof(microseconds));
+}
+
+
 
 
 int main( int argc, char * argv[] )
@@ -131,11 +139,19 @@ void execution( int internet_socket )
 {
 	//Step 2.1
 	int number_of_bytes_received = 0;
+	int eerste_gok = 0;
 	char buffer[1000];
 	struct sockaddr_storage client_internet_address;
 	socklen_t client_internet_address_length = sizeof client_internet_address;
+
 	number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
+	
 	int geheimegetal = rand() % 101;
+	printf("Geheime getal: %d\n", geheimegetal);
+	
+	
+	struct sockaddr_storage winnaar_adres = client_internet_address;
+	socklen_t winnaar_adres_length = client_internet_address_length;
 	if( number_of_bytes_received == -1 )
 	{
 		perror( "recvfrom" );
@@ -143,20 +159,67 @@ void execution( int internet_socket )
 	else
 	{
 		buffer[number_of_bytes_received] = '\0';
+		eerste_gok = atoi(buffer);
 		printf( "Received : %s\n", buffer );
 	}
+	
+	int kleinste_verschil = abs( geheimegetal - eerste_gok);
 
-	//Step 2.2
-	int number_of_bytes_send = 0;
-	number_of_bytes_send = sendto( internet_socket, "Hello UDP world!", 16, 0, (struct sockaddr *) &client_internet_address, client_internet_address_length );
-	if( number_of_bytes_send == -1 )
-	{
-		perror( "sendto" );
+
+
+DWORD timeout_ms = 8000; // 8sconds
+set_timeout( internet_socket, timeout_ms ); 
+ 
+//Step 2.2
+while(1)
+{
+    number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
+	if( number_of_bytes_received == -1 ){
+	
+	  printf("Timeout gehaad, geen gok ontvangen binnen de tijdslimiet van %d seconden", timeout_ms / 1000);
+	  break;
 	}
+	
+	buffer[number_of_bytes_received] = '\0';
+	
+	printf( "Nieuwe gok ontvangen : %s\n", buffer );
+
+    //waaneer je op tijd een gok ingetijpt 
+    int again = atoi(buffer);
+    int nieuw_verschil = abs( geheimegetal - again);
+
+    if (nieuw_verschil < kleinste_verschil)
+    {
+	kleinste_verschil = nieuw_verschil;
+	 winnaar_adres = client_internet_address;
+	 winnaar_adres_length = client_internet_address_length;
+	}
+	
+    if (  timeout_ms > 10)
+    {
+	    timeout_ms = timeout_ms / 2;
+	    set_timeout( internet_socket, timeout_ms );
+    }
+    
+
+    sendto( internet_socket, "Did you win ?", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
 }
+	set_timeout(internet_socket, 16000); // 16 seconds
+    number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
+
+    if (number_of_bytes_received == -1)
+    {
+    sendto( internet_socket, "tijd is op...", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+    }
+	else
+	{
+	sendto( internet_socket, "You Won!", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+    }
+} 
+
 
 void cleanup( int internet_socket )
-{
-	//Step 3.1
-	close( internet_socket );
-}
+    {
+	    //Step 3.1
+	    close( internet_socket );
+    }
