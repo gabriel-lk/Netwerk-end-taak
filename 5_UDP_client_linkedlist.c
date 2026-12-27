@@ -128,8 +128,13 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 	while(1)
 	{
 		char gok[100];
-	printf("Typ je gok: "); 
+	printf("Typ je gok  of ('stop' als je wilt wachten voor de winnaar): "); 
 	scanf("%99s", gok);
+	
+	if( strcmp(gok, "stop") == 0 )
+    {
+        break;
+    }
 	
 	number_of_bytes_send = sendto( internet_socket, gok, strlen(gok), 0, internet_address, internet_address_length );
 	if( number_of_bytes_send == -1 )
@@ -137,6 +142,7 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 		perror( "sendto" );
 	}
 
+	}
 	//Step 2.2
 	int number_of_bytes_received = 0;
 	char buffer[1000];
@@ -150,8 +156,8 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 		buffer[number_of_bytes_received] = '\0';
 		printf( "Received : %s\n", buffer );
 	}
-  }
 }
+
 void cleanup( int internet_socket, struct sockaddr * internet_address )
 {
 	//Step 3.2
