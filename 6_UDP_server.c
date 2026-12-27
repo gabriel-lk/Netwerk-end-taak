@@ -33,7 +33,7 @@
 	#include <unistd.h> //for close
 	#include <stdlib.h> //for exit
 	#include <string.h> //for memset
-	
+
 	int OSInit( void ) {}
 	int OSCleanup( void ) {}
     
@@ -162,7 +162,6 @@ void execution( int internet_socket )
 		buffer[number_of_bytes_received] = '\0';
 		eerste_gok = atoi(buffer);
 		printf( "Received : %s\n", buffer );
-		sendto( internet_socket, "gok ontvangen", 14, 0 , (struct sockaddr *) &client_internet_address, client_internet_address_length );
 	}
 	
 	int kleinste_verschil = abs( geheimegetal - eerste_gok);
@@ -202,21 +201,18 @@ while(1)
 	    timeout_ms = timeout_ms / 2;
 	    set_timeout( internet_socket, timeout_ms );
     }
-    	
+    	setsockopt;
 }
-    sendto( internet_socket, "You Won?", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+    sendto( internet_socket, "You Won??", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
 
 	set_timeout(internet_socket, 16000); // 16 seconds
     number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
 
     if (number_of_bytes_received == -1)
     {
-    sendto( internet_socket, "tijd is op...", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+    sendto( internet_socket, "You Won!!", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
     }
-	else
-	{
-	sendto( internet_socket, "You Won!", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
-    }
+	
 } 
 
 

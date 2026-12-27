@@ -117,23 +117,34 @@ int initialization( struct sockaddr ** internet_address, socklen_t * internet_ad
 
 	return internet_socket;
 }
+void set_timeout( int internet_socket, DWORD microseconds )
+{
+	setsockopt(internet_socket , SOL_SOCKET, SO_RCVTIMEO, (const char*)&microseconds, sizeof(microseconds));
+}
 
 void execution( int internet_socket, struct sockaddr * internet_address, socklen_t internet_address_length )
 {
 	//Step 2.1
 	int number_of_bytes_send = 0;
+	int aantal_gokken = 0;
 	printf(" click op enter om te beginnen met het beginen van de spel \n");
 	getchar();
 
 	while(1)
 	{
-		char gok[100];
-	printf("Typ je gok  of ('stop' als je wilt wachten voor de winnaar): "); 
-	scanf("%99s", gok);
-	
+	    char gok[100];
+	    printf("Typ je gok  of ('stop' als je wilt wachten voor de winnaar): "); 
+	    scanf("%99s", gok);
+
 	if( strcmp(gok, "stop") == 0 )
     {
-        break;
+        if( aantal_gokken == 0 )
+		{
+			printf ("Geef je nu al op? Geef minstens 1 gok voordat je opgeeft!\n");
+
+			continue;	
+		}
+            break;
     }
 	
 	number_of_bytes_send = sendto( internet_socket, gok, strlen(gok), 0, internet_address, internet_address_length );
@@ -141,20 +152,37 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 	{
 		perror( "sendto" );
 	}
-
+       else
+	   {
+		aantal_gokken++;
+	   }
 	}
 	//Step 2.2
 	int number_of_bytes_received = 0;
 	char buffer[1000];
+
+    set_timeout(internet_socket , 16000);
+
 	number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, internet_address, &internet_address_length );
 	if( number_of_bytes_received == -1 )
 	{
-		perror( "recvfrom" );
+		printf("you LOST!\n");
 	}
 	else
 	{
 		buffer[number_of_bytes_received] = '\0';
 		printf( "Received : %s\n", buffer );
+
+
+		set_timeout( internet_socket, 18000 );
+		number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, internet_address, &internet_address_length );
+
+
+		if( number_of_bytes_received != -1 )
+		{
+			buffer[number_of_bytes_received] = '\0';
+			printf( "Received : %s\n", buffer );
+		}
 	}
 }
 
