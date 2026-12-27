@@ -138,16 +138,21 @@ int initialization()
 
 void execution( int internet_socket )
 {
+	int geheimegetal = rand() % 100;
+
+	while(1)
+	{
 	//Step 2.1
+	set_timeout( internet_socket, 0 );
+	int geheimegetal = rand() % 100;
 	int number_of_bytes_received = 0;
 	int eerste_gok = 0;
 	char buffer[1000];
 	struct sockaddr_storage client_internet_address;
 	socklen_t client_internet_address_length = sizeof client_internet_address;
-
+    client_internet_address_length = sizeof client_internet_address;
 	number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
 	
-	int geheimegetal = rand() % 101;
 	printf("Geheime getal: %d\n", geheimegetal);
 	
 	
@@ -173,18 +178,31 @@ set_timeout( internet_socket, timeout_ms );
  
 //Step 2.2
 while(1)
-{
-    number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
-	if( number_of_bytes_received == -1 ){
+{   
 	
-	  printf("Timeout gehaad, geen gok ontvangen binnen de tijdslimiet van %d seconden", timeout_ms / 1000);
+    number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
+	
+	if( number_of_bytes_received == -1 )
+	{
+	  
+	  printf("Timeout gehaad, geen gok ontvangen binnen de tijdslimiet van %d seconden \n", timeout_ms / 1000);
 	  break;
 	}
-	
-	buffer[number_of_bytes_received] = '\0';
-	
-	printf( "Nieuwe gok ontvangen : %s\n", buffer );
+	else
+	{
 
+	    buffer[number_of_bytes_received] = '\0';
+	    if(strcmp(buffer,"konami") == 0  || strcmp(buffer,"KONAMI") == 0)
+	    {
+	        char msg[20];
+		    sprintf(msg,"%d",geheimegetal);
+		    sendto(internet_socket, msg, strlen(msg) + 1, 0, (struct sockaddr *)&client_internet_address, client_internet_address_length);
+            continue;
+	    }
+
+	eerste_gok = atoi(buffer); 
+	printf( "Received : %s\n", buffer );
+    }
     //waaneer je op tijd een gok ingetijpt 
     int again = atoi(buffer);
     int nieuw_verschil = abs( geheimegetal - again);
@@ -192,29 +210,43 @@ while(1)
     if (nieuw_verschil < kleinste_verschil)
     {
 	kleinste_verschil = nieuw_verschil;
-	 winnaar_adres = client_internet_address;
-	 winnaar_adres_length = client_internet_address_length;
+	winnaar_adres = client_internet_address;
+	winnaar_adres_length = client_internet_address_length;
 	}
 	
     if (  timeout_ms > 10)
-    {
+    { //haveert de tijd in twee
 	    timeout_ms = timeout_ms / 2;
 	    set_timeout( internet_socket, timeout_ms );
     }
-    	setsockopt;
+    	
 }
-    sendto( internet_socket, "You Won??", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+    sendto( internet_socket, "You Won??", 9, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
 
 	set_timeout(internet_socket, 16000); // 16 seconds
-    number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length );
+	int winnaar_is_af = 0;
 
-    if (number_of_bytes_received == -1)
-    {
-    sendto( internet_socket, "You Won!!", 14, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
-    }
-	
-} 
+	while( recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, (struct sockaddr *) &client_internet_address, &client_internet_address_length ) != -1 )
+	{
+		// Iemand stuurde te laat -> stuur altijd "You lost !" terug
+		sendto( internet_socket, "You lost!!", 10, 0, (struct sockaddr *) &client_internet_address, client_internet_address_length );
 
+
+		// Was dit de winnaar zelf? Dan verliest hij zijn winst!
+		if( memcmp( &client_internet_address, &winnaar_adres, sizeof(struct sockaddr_in) ) == 0 )
+		{
+		     winnaar_is_af = 1;
+		}
+	}
+
+	// De 16 seconden zijn om! Stuur "You won !!" als de winnaar netjes gewacht heeft
+	if( winnaar_is_af == 0 )
+	{
+		sendto( internet_socket, "You won!!", 9, 0, (struct sockaddr *) &winnaar_adres, winnaar_adres_length );
+	}
+	geheimegetal = rand() % 100;
+  }
+}
 
 void cleanup( int internet_socket )
     {

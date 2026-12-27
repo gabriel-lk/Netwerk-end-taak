@@ -124,7 +124,10 @@ void set_timeout( int internet_socket, DWORD microseconds )
 
 void execution( int internet_socket, struct sockaddr * internet_address, socklen_t internet_address_length )
 {
+	while(1)
+	{
 	//Step 2.1
+	char buffer[1000];
 	int number_of_bytes_send = 0;
 	int aantal_gokken = 0;
 	printf(" click op enter om te beginnen met het beginen van de spel \n");
@@ -132,7 +135,8 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 
 	while(1)
 	{
-	    char gok[100];
+
+		char gok[100];
 	    printf("Typ je gok  of ('stop' als je wilt wachten voor de winnaar): "); 
 	    scanf("%99s", gok);
 
@@ -146,6 +150,25 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 		}
             break;
     }
+
+    if( strcmp(gok, "end") == 0 )
+    {
+    return; // Stopt execution() direct en gaat netjes door naar cleanup() in main()!
+    }
+
+	if(strcmp(gok,"konami") == 0  || strcmp(gok,"KONAMI") == 0) 
+	{
+        set_timeout(internet_socket, 2000);
+		sendto(internet_socket, gok, strlen(gok), 0, internet_address, internet_address_length);
+        int konami = recvfrom(internet_socket, buffer, 999, 0, internet_address, &internet_address_length);
+        
+		if(konami != -1)
+		{
+			buffer[konami] = '\0';
+            printf("Geheim getal: %s\n", buffer);
+		}
+        continue; 
+	}
 	
 	number_of_bytes_send = sendto( internet_socket, gok, strlen(gok), 0, internet_address, internet_address_length );
 	if( number_of_bytes_send == -1 )
@@ -159,8 +182,7 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 	}
 	//Step 2.2
 	int number_of_bytes_received = 0;
-	char buffer[1000];
-
+	
     set_timeout(internet_socket , 16000);
 
 	number_of_bytes_received = recvfrom( internet_socket, buffer, ( sizeof buffer ) - 1, 0, internet_address, &internet_address_length );
@@ -184,6 +206,7 @@ void execution( int internet_socket, struct sockaddr * internet_address, socklen
 			printf( "Received : %s\n", buffer );
 		}
 	}
+    }
 }
 
 void cleanup( int internet_socket, struct sockaddr * internet_address )
