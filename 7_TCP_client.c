@@ -123,27 +123,55 @@ int initialization()
 
 void execution( int internet_socket )
 {
+	while(1)
+	{
+
 	//Step 2.1
+	char buffer[1000];
 	int number_of_bytes_send = 0;
-	number_of_bytes_send = send( internet_socket, "Hello FDP world", 16, 0 );
+	int aantaal_gokken = 0;
+	
+    char stop[10];
+	scanf("%9s",stop);
+	uint32_t netwerk_gok;
+
+	if( strcmp(stop,"q") == 0)
+	{
+		break;
+	}
+	else 
+	{
+		netwerk_gok = htonl(atoi(stop));
+	}
+
+	number_of_bytes_send = send( internet_socket, &netwerk_gok, sizeof(netwerk_gok), 0 );
 	if( number_of_bytes_send == -1 )
 	{
 		perror( "send" );
 	}
 
-	//Step 2.2
+	//Step 2.2 
+
 	int number_of_bytes_received = 0;
-	char buffer[1000];
+
 	number_of_bytes_received = recv( internet_socket, buffer, ( sizeof buffer ) - 1, 0 );
 	if( number_of_bytes_received == -1 )
 	{
 		perror( "recv" );
+
+		break;
 	}
 	else
 	{
 		buffer[number_of_bytes_received] = '\0';
 		printf( "Received : %s\n", buffer );
+
+        if (strcmp(buffer,"Correct") == 0)
+		{
+			break;
+		}
 	}
+    }
 }
 
 void cleanup( int internet_socket )

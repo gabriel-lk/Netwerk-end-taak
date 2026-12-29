@@ -138,7 +138,8 @@ int initialization()
 
 	return internet_socket;
 }
-
+while(1)
+{
 int connection( int internet_socket )
 {
 	//Step 2.1
@@ -157,9 +158,36 @@ int connection( int internet_socket )
 void execution( int internet_socket )
 {
 	//Step 3.1
+	int geheimegetal = rand() % 100;
 	int number_of_bytes_received = 0;
 	char buffer[1000];
 	number_of_bytes_received = recv( internet_socket, buffer, ( sizeof buffer ) - 1, 0 );
+
+    printf("Geheime getal: %d\n", geheimegetal);
+
+	
+    char cjifer[100];
+	printf("Tijp je cijfer in: "); 
+	scanf("%99s", cijfer);
+
+	if(strcmp(cijfer,"%d") >= geheimegetal ){
+		
+		printf("Lager");
+
+		continue;
+	}
+
+	if (strcmp(cijfer, "%d") <= geheimegetal ){
+
+		printf("Hoger")
+
+		continue;
+	}
+	else if(strcmp(cijfer, "%d") == geheimegetal){
+
+		
+	}
+
 	if( number_of_bytes_received == -1 )
 	{
 		perror( "recv" );
@@ -178,7 +206,7 @@ void execution( int internet_socket )
 		perror( "send" );
 	}
 }
-
+}
 void cleanup( int internet_socket, int client_internet_socket )
 {
 	//Step 4.2
