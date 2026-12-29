@@ -154,38 +154,52 @@ int connection( int internet_socket )
 	}
 	return client_socket;
 }
-
+}
 void execution( int internet_socket )
 {
 	//Step 3.1
-	int geheimegetal = rand() % 100;
+	int geheimegetal = rand() % 100 + 1;
+
+	while(1)
+	{
 	int number_of_bytes_received = 0;
-	char buffer[1000];
-	number_of_bytes_received = recv( internet_socket, buffer, ( sizeof buffer ) - 1, 0 );
+	uint32_t netwerk_gok;
+	number_of_bytes_received = recv( internet_socket, &netwerk_gok ( sizeof netwerk_gok ) - 1, 0 );
+	if(number_of_bytes_received <= 0)
+	{
+		break;
+	}
+    else{
+		uint32_t gok = ntohl(netwerk_gok);
+	}
 
     printf("Geheime getal: %d\n", geheimegetal);
 
-	
-    char cjifer[100];
-	printf("Tijp je cijfer in: "); 
-	scanf("%99s", cijfer);
 
-	if(strcmp(cijfer,"%d") >= geheimegetal ){
+
+
+	//Step 3.2
+	int number_of_bytes_send = 0;
+	number_of_bytes_send = send( internet_socket, 16, 0 );
+
+	if(strcmp(gok,"%d") > geheimegetal ){
 		
-		printf("Lager");
+		number_of_bytes_send = send( internet_socket, "Lager", 5, 0 );
 
 		continue;
 	}
 
-	if (strcmp(cijfer, "%d") <= geheimegetal ){
+	if (strcmp(cijfer, "%d") < geheimegetal ){
 
-		printf("Hoger")
+		number_of_bytes_send = send( internet_socket, "Hoger", 5, 0 );
 
 		continue;
 	}
 	else if(strcmp(cijfer, "%d") == geheimegetal){
 
-		
+		number_of_bytes_send = send( internet_socket, "Correct", 8, 0 );
+
+		break;
 	}
 
 	if( number_of_bytes_received == -1 )
@@ -198,15 +212,13 @@ void execution( int internet_socket )
 		printf( "Received : %s\n", buffer );
 	}
 
-	//Step 3.2
-	int number_of_bytes_send = 0;
-	number_of_bytes_send = send( internet_socket, "Hello TCP world!", 16, 0 );
 	if( number_of_bytes_send == -1 )
 	{
 		perror( "send" );
 	}
+    }
 }
-}
+
 void cleanup( int internet_socket, int client_internet_socket )
 {
 	//Step 4.2

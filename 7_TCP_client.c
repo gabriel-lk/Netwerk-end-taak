@@ -121,7 +121,7 @@ int initialization()
 	return internet_socket;
 }
 
-void execution( int internet_socket )
+void execution( int internet_socket)
 {
 	while(1)
 	{
