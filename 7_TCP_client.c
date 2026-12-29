@@ -4,6 +4,8 @@
 	#include <ws2tcpip.h> //for getaddrinfo, inet_pton, inet_ntop
 	#include <stdio.h> //for fprintf, perror
 	#include <unistd.h> //for close
+	#include <stdint.h>// for uint32_t "leterlijk 1van de laaste ding die ik heb gezet het was zo simple"
+	#include <time.h> //for time
 	#include <stdlib.h> //for exit
 	#include <string.h> //for memset
 	void OSInit( void )
@@ -125,16 +127,15 @@ void execution( int internet_socket)
 {
 	while(1)
 	{
-
+     printf("Gok:");
 	//Step 2.1
 	char buffer[1000];
 	int number_of_bytes_send = 0;
 	int aantaal_gokken = 0;
-	
+	uint32_t netwerk_gok;
     char stop[10];
 	scanf("%9s",stop);
-	uint32_t netwerk_gok;
-
+	
 	if( strcmp(stop,"q") == 0)
 	{
 		break;
@@ -144,7 +145,7 @@ void execution( int internet_socket)
 		netwerk_gok = htonl(atoi(stop));
 	}
 
-	number_of_bytes_send = send( internet_socket, &netwerk_gok, sizeof(netwerk_gok), 0 );
+	number_of_bytes_send = send( internet_socket, (const char*) &netwerk_gok, sizeof(netwerk_gok), 0 );
 	if( number_of_bytes_send == -1 )
 	{
 		perror( "send" );

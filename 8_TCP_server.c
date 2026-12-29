@@ -6,6 +6,7 @@
 	#include <unistd.h> //for close
 	#include <stdlib.h> //for exit
 	#include <string.h> //for memset
+	#include <stdint.h> //for uint32_t
 	void OSInit( void )
 	{
 		WSADATA wsaData;
@@ -48,28 +49,36 @@ int main( int argc, char * argv[] )
 	//////////////////
 
 	OSInit();
-
+    
 	int internet_socket = initialization();
-
-	//////////////
-	//Connection//
+    //waw die ding moest hier dus
+	while(1)
+	{
+	  //////////////
+	 //Connection//
 	//////////////
 
 	int client_internet_socket = connection( internet_socket );
 
-	/////////////
-	//Execution//
+	  /////////////
+	 //Execution//
 	/////////////
 
 	execution( client_internet_socket );
+	
 
-
-	////////////
-	//Clean up//
+	  ////////////
+	 //Clean up//
 	////////////
 
 	cleanup( internet_socket, client_internet_socket );
 
+	 /////////////
+	// Closing //
+   /////////////
+
+	close( client_internet_socket );
+	}
 	OSCleanup();
 
 	return 0;
@@ -138,8 +147,7 @@ int initialization()
 
 	return internet_socket;
 }
-while(1)
-{
+
 int connection( int internet_socket )
 {
 	//Step 2.1
@@ -154,62 +162,45 @@ int connection( int internet_socket )
 	}
 	return client_socket;
 }
-}
+
 void execution( int internet_socket )
 {
-	//Step 3.1
+	//Step 3
 	int geheimegetal = rand() % 100 + 1;
+    printf("Geheime getal: %d\n", geheimegetal);
 
 	while(1)
 	{
 	int number_of_bytes_received = 0;
 	uint32_t netwerk_gok;
-	number_of_bytes_received = recv( internet_socket, &netwerk_gok ( sizeof netwerk_gok ) - 1, 0 );
+	uint32_t gok;
+	number_of_bytes_received = recv( internet_socket, (char*) &netwerk_gok ,( sizeof netwerk_gok ), 0 );
 	if(number_of_bytes_received <= 0)
 	{
 		break;
 	}
-    else{
-		uint32_t gok = ntohl(netwerk_gok);
-	}
-
-    printf("Geheime getal: %d\n", geheimegetal);
-
-
-
+    else
+	{
+		gok = ntohl(netwerk_gok);
+    }
 
 	//Step 3.2
 	int number_of_bytes_send = 0;
-	number_of_bytes_send = send( internet_socket, 16, 0 );
 
-	if(strcmp(gok,"%d") > geheimegetal ){
+	if(gok > geheimegetal ){
 		
 		number_of_bytes_send = send( internet_socket, "Lager", 5, 0 );
-
-		continue;
 	}
 
-	if (strcmp(cijfer, "%d") < geheimegetal ){
+	if (gok < geheimegetal ){
 
 		number_of_bytes_send = send( internet_socket, "Hoger", 5, 0 );
-
-		continue;
 	}
-	else if(strcmp(cijfer, "%d") == geheimegetal){
+	else if(gok == geheimegetal){
 
-		number_of_bytes_send = send( internet_socket, "Correct", 8, 0 );
+		number_of_bytes_send = send( internet_socket, "Correct", 7, 0 );
 
 		break;
-	}
-
-	if( number_of_bytes_received == -1 )
-	{
-		perror( "recv" );
-	}
-	else
-	{
-		buffer[number_of_bytes_received] = '\0';
-		printf( "Received : %s\n", buffer );
 	}
 
 	if( number_of_bytes_send == -1 )
@@ -220,7 +211,8 @@ void execution( int internet_socket )
 }
 
 void cleanup( int internet_socket, int client_internet_socket )
-{
+{   
+	
 	//Step 4.2
 	int shutdown_return = shutdown( client_internet_socket, SD_RECEIVE );
 	if( shutdown_return == -1 )
@@ -229,6 +221,5 @@ void cleanup( int internet_socket, int client_internet_socket )
 	}
 
 	//Step 4.1
-	close( client_internet_socket );
 	close( internet_socket );
 }
