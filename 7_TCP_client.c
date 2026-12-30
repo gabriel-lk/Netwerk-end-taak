@@ -93,6 +93,7 @@ int initialization()
 		internet_socket = socket( internet_address_result_iterator->ai_family, internet_address_result_iterator->ai_socktype, internet_address_result_iterator->ai_protocol );
 		if( internet_socket == -1 )
 		{
+			
 			perror( "socket" );
 		}
 		else
@@ -103,6 +104,7 @@ int initialization()
 			{
 				perror( "connect" );
 				close( internet_socket );
+				internet_socket = -1;
 			}
 			else
 			{

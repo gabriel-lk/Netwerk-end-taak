@@ -7,6 +7,7 @@
 	#include <stdlib.h> //for exit
 	#include <string.h> //for memset
 	#include <stdint.h> //for uint32_t
+	#include <time.h> // for time
 	void OSInit( void )
 	{
 		WSADATA wsaData;
@@ -33,23 +34,28 @@
 	#include <unistd.h> //for close
 	#include <stdlib.h> //for exit
 	#include <string.h> //for memset
+	#include <stdint.h> //uint32_t
 	void OSInit( void ) {}
 	void OSCleanup( void ) {}
 #endif
 
 int initialization();
 int connection( int internet_socket );
-void execution( int internet_socket );
+void execution( int internet_socket, int modus );
 void cleanup( int internet_socket, int client_internet_socket );
 
 int main( int argc, char * argv[] )
 {
-	//////////////////
+    int modus = 1;
+    printf("1 = Normal mode| 2 = Moving target aka CHAOS >:) \n" );
+	scanf("%d",&modus);
+
+	 //////////////////
 	//Initialization//
-	//////////////////
+   //////////////////
 
 	OSInit();
-    
+    srand(time(NULL));
 	int internet_socket = initialization();
     //waw die ding moest hier dus
 	while(1)
@@ -64,7 +70,7 @@ int main( int argc, char * argv[] )
 	 //Execution//
 	/////////////
 
-	execution( client_internet_socket );
+	execution( client_internet_socket, modus );
 	
 
 	  ////////////
@@ -77,7 +83,7 @@ int main( int argc, char * argv[] )
 	// Closing //
    /////////////
 
-	close( client_internet_socket );
+	close( internet_socket );
 	}
 	OSCleanup();
 
@@ -163,7 +169,7 @@ int connection( int internet_socket )
 	return client_socket;
 }
 
-void execution( int internet_socket )
+void execution( int internet_socket, int modus )
 {
 	//Step 3
 	int geheimegetal = rand() % 100 + 1;
@@ -203,6 +209,12 @@ void execution( int internet_socket )
 		break;
 	}
 
+	if (modus == 2)
+	{
+		geheimegetal = rand() % 100 + 1;
+		printf("Geheime getal: %d\n", geheimegetal);
+	}
+
 	if( number_of_bytes_send == -1 )
 	{
 		perror( "send" );
@@ -221,5 +233,5 @@ void cleanup( int internet_socket, int client_internet_socket )
 	}
 
 	//Step 4.1
-	close( internet_socket );
+	close( client_internet_socket );
 }
